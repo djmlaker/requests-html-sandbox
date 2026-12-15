@@ -426,7 +426,7 @@ class HTML(BaseParser):
         )
         self.session = session or async_ and AsyncHTMLSession() or HTMLSession()
         self.page = None
-        self.next_symbol = DEFAULT_NEXT_SYMBOL
+        self.next_symbol = list(DEFAULT_NEXT_SYMBOL)
 
     def __repr__(self) -> str:
         return f"<HTML url={self.url!r}>"
