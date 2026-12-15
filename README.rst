@@ -3,8 +3,8 @@ Requests-HTML: HTML Parsing for Humans™
 
 .. image:: https://farm5.staticflickr.com/4695/39152770914_a3ab8af40d_k_d.jpg
 
-.. image:: https://travis-ci.com/psf/requests-html.svg?branch=master
-    :target: https://travis-ci.com/psf/requests-html
+.. image:: https://github.com/djmlaker/requests-html-sandbox/actions/workflows/tests.yml/badge.svg
+    :target: https://github.com/djmlaker/requests-html-sandbox/actions/workflows/tests.yml
 
 This library intends to make parsing HTML (e.g. scraping the web) as
 simple and intuitive as possible.
@@ -253,4 +253,4 @@ Installation
     $ pipenv install requests-html
     ✨🍰✨
 
-Only **Python 3.6 and above** is supported.
+Only **Python 3.10 and above** is supported.

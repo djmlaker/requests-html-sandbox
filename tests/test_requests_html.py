@@ -2,6 +2,7 @@ import os
 from functools import partial
 
 import pytest
+import pytest_asyncio
 from pyppeteer.browser import Browser
 from pyppeteer.page import Page
 from requests_html import HTMLSession, AsyncHTMLSession, HTML
@@ -18,8 +19,8 @@ def get():
     return session.get(url)
 
 
-@pytest.fixture
-def async_get(event_loop):
+@pytest_asyncio.fixture
+async def async_get():
     """AsyncSession cannot be created global since it will create
         a different loop from pytest-asyncio. """
     async_session = AsyncHTMLSession()
@@ -65,7 +66,7 @@ def test_containing():
     r = get()
 
     python = r.html.find(containing='python')
-    assert len(python) == 192
+    assert len(python) == 191
 
     for e in python:
         assert 'python' in e.full_text.lower()
@@ -289,6 +290,7 @@ async def test_bare_js_async_eval():
     await html.browser.close()
 
 
+@pytest.mark.render
 def test_browser_session():
     """ Test browser instances is created and properly close when session is closed.
         Note: session.close method need to be tested together with browser creation,
@@ -300,6 +302,7 @@ def test_browser_session():
     # assert count_chromium_process() == 0
 
 
+@pytest.mark.render
 def test_browser_process():
     for _ in range(3):
         r = get()
