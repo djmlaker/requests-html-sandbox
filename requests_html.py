@@ -62,6 +62,7 @@ except AssertionError:
 
 
 class MaxRetries(Exception):
+    """Raised by :meth:`HTML.render` when the page could not be rendered within ``retries`` attempts."""
 
     def __init__(self, message):
         self.message = message
@@ -109,6 +110,7 @@ class BaseParser:
 
     @html.setter
     def html(self, html: str) -> None:
+        """Replace the HTML content; it is stored encoded with :attr:`encoding`."""
         self._html = html.encode(self.encoding)
 
     @raw_html.setter
@@ -500,6 +502,7 @@ class HTML(BaseParser):
             return response.html
 
     def add_next_symbol(self, next_symbol):
+        """Add a link text (e.g. ``'weiter'``) that :meth:`next` and pagination treat as a "next page" link."""
         self.next_symbol.append(next_symbol)
 
     async def _async_render(self, *, url: str, script: str = None, scrolldown, sleep: int, wait: float, reload, content: Optional[str], timeout: Union[float, int], keep_page: bool, cookies: list = [{}]):
@@ -720,6 +723,7 @@ class HTMLResponse(requests.Response):
 
     @property
     def html(self) -> HTML:
+        """The response body parsed as :class:`HTML <HTML>`, created on first access."""
         if not self._html:
             self._html = HTML(session=self.session, url=self.url, html=self.content, default_encoding=self.encoding)
 
@@ -780,6 +784,7 @@ class BaseSession(requests.Session):
 
     @property
     async def browser(self):
+        """Lazily launch and return a headless Chromium browser (pyppeteer) shared by this session."""
         if not hasattr(self, "_browser"):
             self._browser = await pyppeteer.launch(ignoreHTTPSErrors=not(self.verify), headless=True, args=self.__browser_args)
 
@@ -787,12 +792,17 @@ class BaseSession(requests.Session):
 
 
 class HTMLSession(BaseSession):
+    """A synchronous session whose responses are :class:`HTMLResponse` objects.
+    Use :class:`AsyncHTMLSession` inside an existing event loop."""
 
     def __init__(self, **kwargs):
         super(HTMLSession, self).__init__(**kwargs)
 
     @property
     def browser(self):
+        """Launch (once) and return the headless browser used by :meth:`HTML.render`.
+
+        :raises RuntimeError: if called while an event loop is already running."""
         if not hasattr(self, "_browser"):
             self.loop = asyncio.get_event_loop()
             if self.loop.is_running():
