@@ -43,7 +43,7 @@ Installation
     $ pipenv install requests-html
     ✨🍰✨
 
-Only **Python 3.9 and above** is supported.
+Only **Python 3.10 and above** is supported.
 
 
 Tutorial & Usage
