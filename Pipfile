@@ -12,6 +12,7 @@ parse = "*"
 "w3lib" = "*"
 pyppeteer = "*"
 "rfc3986" = "*"
+lxml = {version = "*", extras = ["html_clean"]}
 
 [dev-packages]
 twine = "*"
