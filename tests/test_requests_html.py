@@ -1,4 +1,6 @@
+import asyncio
 import os
+import warnings
 from functools import partial
 
 import pytest
@@ -322,3 +324,17 @@ async def test_async_browser_session():
     browser = await session.browser
     assert isinstance(browser, Browser)
     await session.close()
+
+
+def test_async_session_without_current_event_loop():
+    """ AsyncHTMLSession must not rely on the deprecated implicit loop creation
+        of asyncio.get_event_loop(). """
+    asyncio.set_event_loop(None)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        session = AsyncHTMLSession()
+
+    async def answer():
+        return 42
+
+    assert session.run(answer) == [42]

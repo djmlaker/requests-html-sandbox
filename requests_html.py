@@ -786,6 +786,19 @@ class BaseSession(requests.Session):
         return self._browser
 
 
+def _running_loop() -> Optional[asyncio.AbstractEventLoop]:
+    try:
+        return asyncio.get_running_loop()
+    except RuntimeError:
+        return None
+
+
+def _new_current_loop() -> asyncio.AbstractEventLoop:
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    return loop
+
+
 class HTMLSession(BaseSession):
 
     def __init__(self, **kwargs):
@@ -794,9 +807,9 @@ class HTMLSession(BaseSession):
     @property
     def browser(self):
         if not hasattr(self, "_browser"):
-            self.loop = asyncio.get_event_loop()
-            if self.loop.is_running():
+            if _running_loop() is not None:
                 raise RuntimeError("Cannot use HTMLSession within an existing event loop. Use AsyncHTMLSession instead.")
+            self.loop = asyncio.new_event_loop()
             self._browser = self.loop.run_until_complete(super().browser)
         return self._browser
 
@@ -804,6 +817,7 @@ class HTMLSession(BaseSession):
         """ If a browser was created close it first. """
         if hasattr(self, "_browser"):
             self.loop.run_until_complete(self._browser.close())
+            self.loop.close()
         super().close()
 
 
@@ -820,7 +834,7 @@ class AsyncHTMLSession(BaseSession):
                 machine, multiplied by 5. """
         super().__init__(*args, **kwargs)
 
-        self.loop = loop or asyncio.get_event_loop()
+        self.loop = loop or _running_loop() or _new_current_loop()
         self.thread_pool = ThreadPoolExecutor(max_workers=workers)
 
     def request(self, *args, **kwargs):
