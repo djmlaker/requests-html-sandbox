@@ -290,6 +290,7 @@ async def test_bare_js_async_eval():
     await html.browser.close()
 
 
+@pytest.mark.render
 def test_browser_session():
     """ Test browser instances is created and properly close when session is closed.
         Note: session.close method need to be tested together with browser creation,
@@ -301,6 +302,7 @@ def test_browser_session():
     # assert count_chromium_process() == 0
 
 
+@pytest.mark.render
 def test_browser_process():
     for _ in range(3):
         r = get()
