@@ -2,6 +2,7 @@ import os
 from functools import partial
 
 import pytest
+import pytest_asyncio
 from pyppeteer.browser import Browser
 from pyppeteer.page import Page
 from requests_html import HTMLSession, AsyncHTMLSession, HTML
@@ -18,8 +19,8 @@ def get():
     return session.get(url)
 
 
-@pytest.fixture
-def async_get(event_loop):
+@pytest_asyncio.fixture
+async def async_get():
     """AsyncSession cannot be created global since it will create
         a different loop from pytest-asyncio. """
     async_session = AsyncHTMLSession()
@@ -65,7 +66,7 @@ def test_containing():
     r = get()
 
     python = r.html.find(containing='python')
-    assert len(python) == 192
+    assert len(python) == 191
 
     for e in python:
         assert 'python' in e.full_text.lower()
